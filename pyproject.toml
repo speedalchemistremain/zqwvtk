@@ -1,0 +1,91 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [
+    ".git",
+    ".venv",
+    ".venv_ruff",
+    ".venv-*",
+    ".mypy_cache",
+    ".pytest_cache",
+    "__pycache__",
+    "*.bak",
+    "*.corrupt",
+    # Vendored skill code, kept as upstream wrote it.
+    "skills/*/tools",
+    # Helper scripts shipped inside skills (motlab, humanizer-indonesia): run by the skill, kept as written;
+    # mypy skips skills/builtin/ for the same reason.
+    "skills/builtin/*/scripts",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Short aliases are an intentional convention in the vault package and its tests
+# (C=constants, F=frontmatter, G=graph, V=vault).
+"tools/local_memory/**" = ["N812"]
+"brain/harness/**" = ["N812"]
+"brain/agent/session_stack.py" = ["N812"]
+"tests/test_vault_memory.py" = ["N812"]
+# The quant model uses the notation of the Kalman and HMM papers (P, H, S, K, F, Q, R, A, B, ...).
+# Renaming them would make the code harder to check against the formulas.
+"addons/trading/quant/**" = ["N806", "N803", "N812"]
+"tests/test_trading_features.py" = ["N806", "N803", "N812"]
+"tests/test_model_router.py" = ["N812"]
+
+[tool.pytest.ini_options]
+# Without this section pytest walks up to the parent folder and uses
+# that project's config, where pythonpath=["."] resolves `tool` to the WRONG
+# package (the parent's tool/, which has no execute_local_memory). Every test
+# then dies with ModuleNotFoundError before it runs.
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:cacheprovider"
+markers = [
+    "live: hits the real API (deselect with '-m \"not live\"')",
+    "slow: slow test",
+    "enterprise: needs the optional trading module (skipped without it)",
+]
+
+[tool.mypy]
+# Vendored skill code, kept as upstream wrote it.
+exclude = ["skills/.*/tools/", "skills/builtin/", "skills/.sources/"]
+python_version = "3.12"
+files = [
+    "brain",
+    "input",
+    "skills/__init__.py",
+    "skills/loader.py",
+    "skills/selection.py",
+    "skills/design.py",
+    "skills/runtime.py",
+    "skills/sources.py",
+    "skills/adapters.py",
+    "tools",
+    "web",
+    "main.py",
+]
+ignore_missing_imports = true
+explicit_package_bases = true
+show_error_codes = true
+pretty = true
+warn_return_any = true
+warn_unused_configs = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = [".", "workspace/wifi_hacks", "workspace/ai-agent-finance/src", "workspace/ai-agent-finance/src/agent"]
+
+[tool.pyrefly]
+search-path = [".", "workspace/wifi_hacks", "workspace/ai-agent-finance/src", "workspace/ai-agent-finance/src/agent"]
+infer-with-first-use = false

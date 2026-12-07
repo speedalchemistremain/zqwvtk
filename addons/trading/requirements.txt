@@ -1,0 +1,4 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Add-on trading: dipasang oleh `python main.py addon install trading`.
+# numpy, fastapi, httpx, dan yang lain sudah ada di requirements.txt inti.
+MetaTrader5>=5.0; sys_platform == "win32"   # jembatan MT5, hanya ada untuk Windows

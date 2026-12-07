@@ -1,0 +1,34 @@
+SquidWings
+Copyright (c) 2025-2026 zynxx24
+
+SquidWings adalah perangkat lunak bebas untuk dibagikan, dirilis di bawah
+GNU Affero General Public License versi 3 (AGPL-3.0-only). Teks lengkapnya ada
+di berkas LICENSE.
+
+Kamu boleh memakai, menyalin, mengubah, dan membagikan SquidWings, termasuk
+untuk keperluan komersial, selama kode sumber versimu ikut dibuka dengan
+lisensi yang sama, juga bila dijalankan sebagai layanan lewat jaringan.
+Pemberitahuan hak cipta ini, LICENSE, dan NOTICE wajib dipertahankan.
+
+Repositori asli: https://github.com/zynxx24/SquidWings
+
+Komponen pihak ketiga
+---------------------
+Komponen berikut tetap tunduk pada lisensinya sendiri. Pemberitahuan hak cipta
+dan teks lisensinya wajib dipertahankan di setiap salinan.
+
+  - brain/skills/animate/
+      cth9191/animate, lisensi MIT (brain/skills/animate/LICENSE)
+  - brain/skills/humanizer-indonesia/
+      adhiprib/humanizer-indonesia, (c) 2026 Pribadi Mumpuni Adhi, lisensi MIT
+      (brain/skills/humanizer-indonesia/LICENSE)
+  - web/static/js/marked.min.js
+      marked, (c) 2011-2025 Christopher Jeffrey, lisensi MIT
+  - web/static/js/purify.min.js
+      DOMPurify, (c) Cure53 dan kontributor, Apache License 2.0 / MPL 2.0
+  - web/static/js/highlight.min.js
+      highlight.js, lisensi BSD-3-Clause
+  - web/static/css/soft.css
+      dibangun dengan Tailwind CSS (lisensi MIT)
+  - web/static/vendor/fonts/
+      lihat web/static/vendor/fonts/LICENSE.md

@@ -1,0 +1,30 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# Extra providers, on top of the main endpoint (API_BASE_URL and API_KEY in .env).
+# Most people need none of this. Use it to mix models from several endpoints in one setup.
+#
+# A provider's models appear as "<prefix><model>", and requests for them go to its URL with its key.
+# A provider with no key is skipped.
+#
+# Fields:
+#   id                 Name used in logs and as the model's provider.
+#   prefix             Model id prefix that routes to this provider.
+#   strip_prefix       Send the id without the prefix (usual for direct APIs).
+#   base_url_env       Env var holding the URL, with base_url as the default.
+#   api_key_env        Env var holding the key.
+#   transient_retries  Retries on network and 5xx errors before falling back.
+#                      Override with <ID>_MAX_RETRIES in the environment.
+#   max_concurrency    Requests allowed at once. Set this on free tiers: a team
+#                      of six agents otherwise hits rate limits immediately.
+#   models             Bare ids that also route here without the prefix.
+
+providers: []
+
+# Example:
+#
+# providers:
+#   - id: second
+#     prefix: "second/"
+#     strip_prefix: true
+#     base_url: https://example.com/v1
+#     api_key_env: SECOND_API_KEY
+#     max_concurrency: 4

@@ -1,0 +1,267 @@
+{
+  "name": "trading",
+  "title": "Trading",
+  "description": "AI trading XAUUSD (model Rust dan dewan 12 analis), jurnal, halaman trading, jembatan MT4/MT5, dan tool chat trading (program Rust): baca akun, order, close, ubah SL/TP, putus koneksi, dan mulai atau hentikan AI trading. Aksi ke akun menunggu ya dari user.",
+  "files": [
+    "addons/trading/journal.py",
+    "addons/trading/quant/__init__.py",
+    "addons/trading/web/quant_api.py",
+    "addons/trading/web/mt4_bridge.py",
+    "addons/trading/web/mt5_api.py",
+    "addons/trading/web/trading_server.py",
+    "addons/trading/web/static/index.html",
+    "addons/trading/rust/Cargo.toml",
+    "addons/trading/rust/Cargo.lock",
+    "addons/trading/rust/rustfmt.toml",
+    "addons/trading/rust/src/main.rs",
+    "addons/trading/rust/src/args.rs",
+    "addons/trading/rust/src/server.rs",
+    "addons/trading/rust/src/snapshot.rs",
+    "addons/trading/rust/src/account.rs",
+    "addons/trading/rust/src/runs.rs"
+  ],
+  "requirements": "addons/trading/requirements.txt",
+  "programs": [],
+  "manual": {
+    "windows": [
+      "Pasang MetaTrader 4 atau 5 dari broker kamu.",
+      "MT5: pip install MetaTrader5 (paket ini hanya ada untuk Windows).",
+      "MT4: salin addons/trading/mt4/Mt4Bridge.mq4 ke folder MQL4/Experts, compile di MetaEditor, lalu izinkan WebRequest ke http://127.0.0.1."
+    ],
+    "linux": [
+      "MetaTrader 4 jalan lewat Wine: sudo apt install wine64, lalu pasang installer MT4 dari broker dengan wine.",
+      "Salin addons/trading/mt4/Mt4Bridge.mq4 ke MQL4/Experts di prefix Wine, compile dengan metaeditor.exe, izinkan WebRequest ke http://127.0.0.1.",
+      "Port 80 untuk EA: sudo sysctl -w net.ipv4.ip_unprivileged_port_start=80 (atau pakai port lain di TRADING_PORT)."
+    ],
+    "macos": [
+      "MetaTrader 4 jalan lewat Wine atau CrossOver: brew install --cask wine-stable.",
+      "Salin addons/trading/mt4/Mt4Bridge.mq4 ke MQL4/Experts, compile, izinkan WebRequest ke http://127.0.0.1."
+    ]
+  },
+  "start": "python main.py trading",
+  "native": {
+    "crate": "addons/trading/rust",
+    "binary": "addons/trading/bin/trading"
+  },
+  "tools": {
+    "group": {
+      "name": "trading",
+      "label": "Trading: akun MT4/MT5, order, close, ubah SL/TP, putus koneksi, AI trading",
+      "keywords": "trading, trade, mt4, mt5, metatrader, forex, xauusd, gold, eurusd, gbpusd, posisi, order, lot, ea"
+    },
+    "list": [
+      {
+        "name": "trading_snapshot",
+        "always": true,
+        "read_only": true,
+        "timeout_s": 90,
+        "description": "Baca server trading lokal (MT4/MT5): akun, posisi terbuka, order tertunda, riwayat, AI trading (trade uji, syarat order sungguhan, putusan dewan 12 analis, ujian model Rust), jembatan EA, dan levels (pivot, Fibonacci, jam pasar, musiman). Baca saja. Panggil sebelum memberi pandangan trading apa pun.",
+        "params": [
+          {
+            "name": "symbol",
+            "type": "str",
+            "description": "simbol untuk levels, misalnya XAUUSD",
+            "required": false,
+            "default": ""
+          },
+          {
+            "name": "sections",
+            "type": "list",
+            "description": "bagian yang dibaca: status, account, positions, orders, history, ai, bridge, levels. Bawaan: status, account, positions, ai.",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "history_days",
+            "type": "int",
+            "description": "hari riwayat deal untuk history (1-90)",
+            "required": false,
+            "default": 7
+          }
+        ]
+      },
+      {
+        "name": "trading_connect",
+        "read_only": false,
+        "timeout_s": 90,
+        "description": "Sambungkan panel trading ke akun: mt4 (EA MT4 yang sedang jalan, bawaan), mt5 (terminal MT5 yang sudah login; password tidak pernah lewat chat), atau sim (simulasi). Langsung jalan.",
+        "keywords": "sambung akun trading, sambungkan mt4, sambungkan mt5, connect mt4, connect mt5, konek mt4, login mt5, sambung ea, hubungkan akun trading",
+        "params": [
+          {
+            "name": "backend",
+            "type": "str",
+            "description": "mt4, mt5, atau sim",
+            "required": false,
+            "default": "mt4"
+          },
+          {
+            "name": "login",
+            "type": "int",
+            "description": "nomor akun MT5 (mt4 dan sim tidak perlu)",
+            "required": false,
+            "default": 0
+          },
+          {
+            "name": "server",
+            "type": "str",
+            "description": "server broker MT5",
+            "required": false,
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "trading_disconnect",
+        "read_only": false,
+        "description": "Putus koneksi panel dari akun dan tetap putus: EA tidak disambung lagi sampai trading_connect, dan AI trading ikut berhenti. Posisi terbuka tetap di broker dengan SL dan TP-nya. Langsung jalan.",
+        "keywords": "putus koneksi, putuskan koneksi, putus akun, disconnect mt4, disconnect mt5, disconnect akun, lepas akun trading, putus ea",
+        "params": []
+      },
+      {
+        "name": "trading_order",
+        "confirm": true,
+        "read_only": false,
+        "timeout_s": 150,
+        "description": "Kirim order market BUY atau SELL. Panggilan pertama hanya pratinjau lewat aturan panel (harga, rugi kalau SL kena, margin); order baru dikirim setelah user menjawab ya di pesan berikutnya dan tool dipanggil lagi dengan argumen yang sama.",
+        "keywords": "open posisi, buka posisi, entry buy, entry sell, order buy, order sell, kirim order, pasang order, market order, buy xauusd, sell xauusd, buy gold, sell gold",
+        "params": [
+          {
+            "name": "symbol",
+            "type": "str",
+            "description": "simbol, misalnya XAUUSD"
+          },
+          {
+            "name": "side",
+            "type": "str",
+            "description": "buy atau sell"
+          },
+          {
+            "name": "volume",
+            "type": "num",
+            "description": "lot, misalnya 0.01"
+          },
+          {
+            "name": "sl",
+            "type": "num",
+            "description": "harga stop loss",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "tp",
+            "type": "num",
+            "description": "harga take profit",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "reason",
+            "type": "str",
+            "description": "alasan singkat, dicatat di jurnal",
+            "required": false,
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "trading_close",
+        "confirm": true,
+        "read_only": false,
+        "timeout_s": 150,
+        "description": "Tutup posisi: satu tiket (sebagian dengan volume), atau semua posisi terbuka (ticket 0), bisa disaring per simbol. Panggilan pertama pratinjau profit tiap posisi; ditutup setelah user menjawab ya dan tool dipanggil lagi dengan argumen yang sama.",
+        "keywords": "close posisi, tutup posisi, close semua posisi, tutup semua posisi, close all, cut loss, ambil profit, keluar posisi, close order, close xauusd, tutup xauusd",
+        "params": [
+          {
+            "name": "ticket",
+            "type": "int",
+            "description": "nomor posisi; 0 untuk semua posisi",
+            "required": false,
+            "default": 0
+          },
+          {
+            "name": "volume",
+            "type": "num",
+            "description": "lot yang ditutup sebagian (satu tiket saja)",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "symbol",
+            "type": "str",
+            "description": "dengan ticket 0: hanya posisi simbol ini",
+            "required": false,
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "trading_modify",
+        "confirm": true,
+        "read_only": false,
+        "timeout_s": 120,
+        "description": "Ubah SL dan/atau TP posisi terbuka. Yang tidak diisi tetap; 0 menghapusnya. Panggilan pertama pratinjau (rugi kalau SL baru kena); diubah setelah user menjawab ya dan tool dipanggil lagi.",
+        "keywords": "geser sl, ubah sl, pindah sl, ubah tp, geser tp, break even, breakeven, pasang sl, pasang tp, ganti sl, ganti tp",
+        "params": [
+          {
+            "name": "ticket",
+            "type": "int",
+            "description": "nomor posisi"
+          },
+          {
+            "name": "sl",
+            "type": "num",
+            "description": "stop loss baru (0 = hapus)",
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "tp",
+            "type": "num",
+            "description": "take profit baru (0 = hapus)",
+            "required": false,
+            "default": null
+          }
+        ]
+      },
+      {
+        "name": "trading_cancel",
+        "confirm": true,
+        "read_only": false,
+        "timeout_s": 120,
+        "description": "Batalkan order tertunda (limit atau stop). Dibatalkan setelah user menjawab ya dan tool dipanggil lagi.",
+        "keywords": "batal order, batalkan order, cancel order, hapus order, order tertunda, pending order",
+        "params": [
+          {
+            "name": "ticket",
+            "type": "int",
+            "description": "nomor order tertunda"
+          }
+        ]
+      },
+      {
+        "name": "trading_auto",
+        "confirm": true,
+        "read_only": false,
+        "timeout_s": 150,
+        "description": "AI trading: model Rust dan dewan 12 analis memutuskan setiap bar tutup di M15, M30, M45, H1, D1, dan W1, masing-masing dengan trade uji dan syaratnya sendiri. action status (per timeframe: trade uji, win rate, syarat 10 trade, putusan terakhir), start (mulai dari trade uji, lalu order 0.01 lot sendiri di akun demo setelah syaratnya lolos; menunggu ya), atau stop (langsung).",
+        "keywords": "auto trade, autotrade, auto trading, ai trading, robot trading, bot trading, trading otomatis, dewan analis, trade uji",
+        "params": [
+          {
+            "name": "action",
+            "type": "str",
+            "description": "status, start, atau stop",
+            "required": false,
+            "default": "status"
+          },
+          {
+            "name": "symbol",
+            "type": "str",
+            "description": "simbol untuk start, misalnya XAUUSD",
+            "required": false,
+            "default": ""
+          }
+        ]
+      }
+    ]
+  }
+}

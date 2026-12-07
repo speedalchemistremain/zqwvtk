@@ -1,0 +1,87 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI trading · SquidWings</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a6f'/%3E%3Cpath d='M16 6c-4 0-7 3-7 7 0 3 2 5 3 6l-3 7m7-20c4 0 7 3 7 7 0 3-2 5-3 6l3 7m-7-13v13' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/page.css">
+<link rel="stylesheet" href="/static/trading/trading.css">
+<script src="/static/js/page.js"></script>
+</head>
+<body class="page-trading">
+<header class="top">
+  <a id="to-chat" class="brand" href="/" title="Kembali ke chat" data-sq-view="chat" data-sq-standalone><span class="brand-mark" aria-hidden="true">S</span><span class="brand-name">SquidWings</span></a>
+  <h1 class="sr-only">AI trading</h1>
+  <label class="field"><span class="sr-only">Simbol</span><select id="symbol" disabled><option value="">Simbol</option></select></label>
+  <div class="quote" aria-live="off"><b id="price">-</b><span id="change" title="Perubahan 24 jam terakhir"></span></div>
+  <span class="grow"></span>
+  <span id="account" class="pill">Memuat</span>
+  <button id="themebtn" class="btn quiet" type="button" title="Ganti tema" data-sq-standalone>Tema</button>
+  <button id="run" class="btn primary" type="button" disabled>Start</button>
+</header>
+
+<p id="banner" class="banner" role="alert" hidden></p>
+<p id="server-stale" class="banner" role="status" hidden></p>
+
+<main class="layout">
+  <section class="center" aria-label="Grafik">
+    <div class="chartbar">
+      <div class="tfs" id="views" role="group" aria-label="Timeframe yang ditampilkan">
+        <button type="button" data-view="M15">M15</button><button type="button" data-view="M30">M30</button><button type="button" data-view="M45">M45</button><button type="button" data-view="H1" aria-pressed="true">H1</button><button type="button" data-view="D1">D1</button><button type="button" data-view="W1">W1</button>
+      </div>
+      <span id="ohlc" class="ohlc"></span>
+      <span class="grow"></span>
+      <button id="z-latest" class="tool" type="button" title="Kembali ke bar terbaru (0)" hidden>Terbaru</button>
+      <button id="z-ema" class="tool" type="button" title="EMA 20 dan 50" aria-pressed="true">EMA</button>
+      <button id="z-out" class="tool" type="button" title="Perkecil (-)" aria-label="Perkecil grafik">−</button>
+      <button id="z-in" class="tool" type="button" title="Perbesar (+)" aria-label="Perbesar grafik">+</button>
+    </div>
+    <div class="chartwrap">
+      <canvas id="chart" role="img" aria-label="Grafik harga"></canvas>
+      <div id="connect" class="connect" hidden></div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Status AI trading">
+    <section id="now" class="now"></section>
+    <section id="frames" class="block" aria-label="Trade uji per timeframe"></section>
+    <section id="open" class="block" hidden></section>
+    <section id="gate" class="block"></section>
+    <section id="likeness" class="block"></section>
+    <section class="block" aria-labelledby="trades-h">
+      <h2 id="trades-h">Trade uji selesai</h2>
+      <div id="trades" class="trades"></div>
+      <div id="causes"></div>
+    </section>
+    <details id="council" class="block"><summary>Dewan 12 analis</summary><div id="council-body"></div>
+      <label class="stack">Model yang dipakai kursi<select id="llm"><option value="">Bawaan</option></select></label>
+      <p id="llm-note" class="hint" role="status"></p></details>
+    <details id="rust" class="block"><summary>Model Rust dan latihannya</summary><div id="rust-body"></div></details>
+    <details id="rules" class="block"><summary>Aturan dan pelajaran kursi</summary><div id="rules-body"></div></details>
+  </aside>
+</main>
+
+<dialog id="hearing" aria-labelledby="hearing-h">
+  <header><h2 id="hearing-h">Sidang hasil</h2><button id="hearing-close" class="btn quiet" type="button">Tutup</button></header>
+  <div id="hearing-body"></div>
+</dialog>
+
+<dialog id="tokenbox" aria-labelledby="token-h">
+  <form id="token-form">
+    <h2 id="token-h">Token trading</h2>
+    <p id="token-why" class="hint"></p>
+    <label class="stack">Token (MT5_TRADE_TOKEN)<input id="token" type="password" autocomplete="off" required></label>
+    <div class="row"><button class="btn primary" type="submit">Simpan</button><button id="token-cancel" class="btn quiet" type="button">Batal</button></div>
+  </form>
+</dialog>
+
+<script src="/static/trading/chart.js"></script>
+<script src="/static/trading/panel-core.js"></script>
+<script src="/static/trading/panel-results.js"></script>
+<script src="/static/trading/panel-details.js"></script>
+<script src="/static/trading/trading.js"></script>
+</body>
+</html>
